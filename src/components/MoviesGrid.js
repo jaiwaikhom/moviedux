@@ -1,18 +1,11 @@
-import React, { useState, useEffect } from "react";
+import React, { useState } from "react";
 import "../styles.css";
 import MovieCard from "./MovieCard";
 
-export default function MoviesGrid() {
-  const [movies, setMovies] = useState([]);
+export default function MoviesGrid({ movies, watchlist, toggleWatchlist }) {
   const [searchTerm, setSearchTerm] = useState("");
   const [genre, setGenre] = useState("All Genres");
   const [rating, setRating] = useState("All");
-
-  useEffect(() => {
-    fetch("movies.json")
-      .then((response) => response.json())
-      .then((data) => setMovies(data));
-  }, []);
 
   const handleSearchChange = (e) => {
     setSearchTerm(e.target.value);
@@ -27,10 +20,12 @@ export default function MoviesGrid() {
     // Implement rating filter logic here
     setRating(e.target.value);
   };
-  
-  
+
   const matchesGenre = (movie, genre) => {
-    return genre === "All Genres" || movie.genre.toLowerCase() === genre.toLowerCase();
+    return (
+      genre === "All Genres" ||
+      movie.genre.toLowerCase() === genre.toLowerCase()
+    );
   };
 
   const matchesSearchTerm = (movie, searchTerm) => {
@@ -52,15 +47,14 @@ export default function MoviesGrid() {
     }
   };
 
-  
-
-  const filteredMovies = movies.filter((movie) =>
+  const filteredMovies = movies.filter(
+    (movie) =>
       matchesGenre(movie, genre) &&
       matchesRating(movie, rating) &&
-      matchesSearchTerm(movie, searchTerm)
+      matchesSearchTerm(movie, searchTerm),
   );
 
-/*
+  /*
   const filteredMovies = movies.filter((movie) =>
     movie.title.toLowerCase().includes(searchTerm.toLowerCase()),
   );
@@ -78,7 +72,11 @@ export default function MoviesGrid() {
       <div className="filter-bar">
         <div className="filter-slot">
           <label>Genre:</label>
-          <select className="filter-dropdown" value={genre} onChange={handleGenreChange}>
+          <select
+            className="filter-dropdown"
+            value={genre}
+            onChange={handleGenreChange}
+          >
             <option value="">All Genres</option>
             <option value="Action">Action</option>
             <option value="Drama">Drama</option>
@@ -88,7 +86,11 @@ export default function MoviesGrid() {
         </div>
         <div className="filter-slot">
           <label>Rating:</label>
-          <select className="filter-dropdown" value={rating} onChange={handleRatingChange}>
+          <select
+            className="filter-dropdown"
+            value={rating}
+            onChange={handleRatingChange}
+          >
             <option value="">All</option>
             <option value="Good">Good</option>
             <option value="OK">OK</option>
@@ -99,7 +101,12 @@ export default function MoviesGrid() {
 
       <div className="movies-grid">
         {filteredMovies.map((movie) => (
-          <MovieCard key={movie.id} movie={movie}></MovieCard>
+          <MovieCard
+            key={movie.id}
+            movie={movie}
+            isWatchlisted={watchlist.includes(movie.id)}
+            toggleWatchlist={toggleWatchlist}
+          />
         ))}
       </div>
     </div>
